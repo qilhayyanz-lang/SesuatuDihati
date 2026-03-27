@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untuk Yunita Indah Talenty 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Quicksand:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #111820;
+    --cream: #f5ede0;
+    --rose: #e8a4b0;
+    --rose-light: #f0c4cc;
+    --rose-dark: #c47a8a;
+    --gold: #d4a96a;
+    --muted: #7a8a96;
+    --text: #e8ddd4;
+    --matrix-color: #e8a4b0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Quicksand', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ===== CANVAS MATRIX ===== */
+  #matrixCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+  /* ===== PAGES ===== */
+  .page {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s ease;
+  }
+  .page.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ===== PAGE 1: MATRIX NAME REVEAL ===== */
+  #page1 { background: transparent; }
+
+  .name-display {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 7vw, 5rem);
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    color: var(--rose-light);
+    text-align: center;
+    min-height: 1.3em;
+    text-shadow: 0 0 30px rgba(232,164,176,0.4);
+    padding: 0 1rem;
+  }
+
+  .name-cursor {
+    display: inline-block;
+    width: 3px;
+    height: 1em;
+    background: var(--rose);
+    vertical-align: middle;
+    margin-left: 6px;
+    animation: blink 0.8s infinite;
+  }
+
+  @keyframes blink { 0%,50%{opacity:1} 51%,100%{opacity:0} }
+
+  .subtitle-intro {
+    margin-top: 2rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 300;
+    opacity: 0;
+    transition: opacity 2s ease;
+  }
+
+  .loading-dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 3rem;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--rose);
+    animation: dotPulse 1.4s ease-in-out infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dotPulse {
+    0%,80%,100% { opacity: 0.2; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* ===== PAGE 2: CONFESSION ===== */
+  #page2 {
+    background: linear-gradient(160deg, #0d1117 0%, #111820 50%, #13101a 100%);
+    padding: 2rem;
+  }
+
+  .confession-card {
+    max-width: 580px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    padding: 3rem 2.5rem;
+  }
+
+  .decoration-line {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto 2rem;
+  }
+
+  .confession-card h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1.4s ease 0.3s;
+  }
+
+  .confession-card h1.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .name-highlight {
+    color: var(--rose-light);
+    font-style: normal;
+    font-weight: 400;
+    display: block;
+    font-size: 1.2em;
+    text-shadow: 0 0 20px rgba(232,164,176,0.3);
+  }
+
+  .confession-body {
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: var(--muted);
+    font-weight: 300;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: all 1.4s ease 0.8s;
+  }
+  .confession-body.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .divider-heart {
+    font-size: 1.4rem;
+    color: var(--rose);
+    margin: 1.5rem 0;
+    opacity: 0;
+    transition: opacity 1.4s ease 1.2s;
+    animation: heartbeat 2.2s ease-in-out infinite;
+  }
+  .divider-heart.revealed { opacity: 1; }
+
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+  }
+
+  .question-box {
+    margin: 2rem 0;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: all 1.4s ease 1.5s;
+  }
+  .question-box.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .question-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 1.8rem;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 1.2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-yes {
+    padding: 0.8rem 2.4rem;
+    background: linear-gradient(135deg, var(--rose-dark), var(--rose));
+    border: none;
+    border-radius: 50px;
+    color: white;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(232,164,176,0.25);
+  }
+  .btn-yes:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 30px rgba(232,164,176,0.4);
+  }
+
+  .btn-no {
+    padding: 0.8rem 2.4rem;
+    background: transparent;
+    border: 1px solid rgba(122,138,150,0.4);
+    border-radius: 50px;
+    color: var(--muted);
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  .btn-no:hover { border-color: var(--muted); color: var(--text); }
+
+  /* Floating petals */
+  .petal {
+    position: fixed;
+    font-size: 1rem;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    animation: floatPetal linear forwards;
+  }
+
+  @keyframes floatPetal {
+    0% { opacity: 0; transform: translateY(-10px) rotate(0deg); }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.4; }
+    100% { opacity: 0; transform: translateY(110vh) rotate(360deg); }
+  }
+
+  /* ===== PAGE 3: YES RESPONSE ===== */
+  #page3 { background: transparent; text-align: center; padding: 2rem; }
+
+  .yes-response {
+    max-width: 500px;
+  }
+
+  .big-heart {
+    font-size: 5rem;
+    display: block;
+    animation: bigHeartbeat 1.5s ease-in-out infinite;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  .big-heart.show { opacity: 1; }
+
+  @keyframes bigHeartbeat {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  .yes-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 300;
+    color: var(--rose-light);
+    font-style: italic;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1.2s ease 0.5s;
+    margin-bottom: 1rem;
+  }
+  .yes-title.show { opacity: 1; transform: translateY(0); }
+
+  .yes-body {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.9;
+    opacity: 0;
+    transition: opacity 1.2s ease 1s;
+  }
+  .yes-body.show { opacity: 1; }
+
+  /* ===== PAGE 4: NO RESPONSE ===== */
+  #page4 { background: transparent; text-align: center; padding: 2rem; }
+
+  .no-response { max-width: 440px; }
+  .no-emoji { font-size: 3rem; margin-bottom: 1.5rem; display: block; }
+  .no-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 300;
+    color: var(--cream);
+    font-style: italic;
+    margin-bottom: 1rem;
+    opacity: 0;
+    transition: opacity 1s ease 0.3s;
+  }
+  .no-title.show { opacity: 1; }
+  .no-body {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.9;
+    opacity: 0;
+    transition: opacity 1s ease 0.7s;
+  }
+  .no-body.show { opacity: 1; }
+
+  .retry-btn {
+    margin-top: 2rem;
+    padding: 0.7rem 2rem;
+    background: transparent;
+    border: 1px solid rgba(232,164,176,0.3);
+    border-radius: 50px;
+    color: var(--rose);
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0;
+    transition: all 0.3s ease, opacity 1s ease 1.2s;
+  }
+  .retry-btn.show {
+    opacity: 1;
+  }
+  .retry-btn:hover {
+    background: rgba(232,164,176,0.08);
+    border-color: var(--rose);
+  }
+
+  /* ambient glow */
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    filter: blur(80px);
+    opacity: 0.12;
+  }
+  .orb1 { width: 400px; height: 400px; background: var(--rose); top: -100px; right: -100px; }
+  .orb2 { width: 300px; height: 300px; background: #9b6fa0; bottom: -80px; left: -80px; }
+  .orb3 { width: 200px; height: 200px; background: var(--gold); bottom: 30%; right: 10%; }
+</style>
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+<div class="glow-orb orb1"></div>
+<div class="glow-orb orb2"></div>
+<div class="glow-orb orb3"></div>
+
+<!-- PAGE 1: Name Reveal -->
+<div class="page active" id="page1">
+  <div class="name-display">
+    <span id="nameText"></span><span class="name-cursor" id="cursor"></span>
+  </div>
+  <p class="subtitle-intro" id="subtitleIntro">ada sesuatu untukmu</p>
+  <div class="loading-dots" id="loadingDots">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+</div>
+
+<!-- PAGE 2: Confession -->
+<div class="page" id="page2">
+  <div class="confession-card">
+    <div class="decoration-line"></div>
+    <h1 id="confTitle">
+      Untuk kamu,<br>
+      <span class="name-highlight">Yunita Indah Talenty</span>
+    </h1>
+    <div class="confession-body" id="confBody">
+      Ada sesuatu yang sudah lama ingin aku sampaikan.<br>
+      Perasaan yang tumbuh perlahan, tulus, dan nyata —<br>
+      sebuah rasa yang selalu hadir setiap kali aku melihatmu.
+    </div>
+    <div class="divider-heart" id="confHeart">🌸</div>
+    <div class="confession-body" id="confBody2">
+      Aku menyukaimu.<br>Bukan sekadar kata-kata biasa —<br>
+      ini adalah sesuatu yang aku rasakan dengan sepenuh hati.
+    </div>
+    <div class="question-box" id="questionBox">
+      <p class="question-text">Maukah kamu jadi pacarku? 💌</p>
+      <div class="btn-group">
+        <button class="btn-yes" onclick="answerYes()">Mau ❤️</button>
+        <button class="btn-no" id="btnNo" onclick="answerNo()">Nggak</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: YES -->
+<div class="page" id="page3">
+  <div class="yes-response">
+    <span class="big-heart" id="bigHeart">💖</span>
+    <h2 class="yes-title" id="yesTitle">Terima kasih, Yunita… 🌸</h2>
+    <p class="yes-body" id="yesBody">
+      Kamu baru saja membuat hari ini menjadi hari paling indah.<br>
+      Aku janji akan selalu ada, menjaga, dan menghargaimu<br>
+      sepenuh hati — setiap harinya. ✨
+    </p>
+  </div>
+</div>
+
+<!-- PAGE 4: NO -->
+<div class="page" id="page4">
+  <div class="no-response">
+    <span class="no-emoji">🥀</span>
+    <h2 class="no-title" id="noTitle">Tidak apa-apa…</h2>
+    <p class="no-body" id="noBody">
+      Terima kasih sudah mau membaca ini.<br>
+      Perasaanku nyata, dan aku menghormati jawabanmu.<br>
+      Semoga kamu selalu bahagia, Yunita. 🌙
+    </p>
+    <button class="retry-btn" id="retryBtn" onclick="retry()">Coba lagi? 🌸</button>
+  </div>
+</div>
+
+<script>
+// ===== MATRIX CANVAS =====
+const canvas = document.getElementById('matrixCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const matrixChars = '♥ ❤ ✿ ✦ ❀ ♡ ✸ ★ ✽ ❋ ✾ ❃ ✿ ♥ ❤ ✦';
+const chars = matrixChars.split(' ').filter(Boolean);
+const fontSize = 14;
+let columns, drops;
+
+function initMatrix() {
+  columns = Math.floor(canvas.width / fontSize);
+  drops = Array.from({ length: columns }, () => Math.random() * -50);
+}
+initMatrix();
+window.addEventListener('resize', initMatrix);
+
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(13, 17, 23, 0.05)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#e8a4b0';
+  ctx.font = fontSize + 'px serif';
+
+  for (let i = 0; i < drops.length; i++) {
+    const text = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillStyle = `rgba(232, 164, 176, ${Math.random() * 0.6 + 0.2})`;
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i] += 0.4;
+  }
+}
+setInterval(drawMatrix, 50);
+
+// ===== NAME REVEAL =====
+const fullName = 'YUNITA INDAH TALENTY';
+const nameEl = document.getElementById('nameText');
+const cursor = document.getElementById('cursor');
+const subtitle = document.getElementById('subtitleIntro');
+const loadingDots = document.getElementById('loadingDots');
+
+let nameIndex = 0;
+let revealTimeout;
+
+function revealName() {
+  if (nameIndex < fullName.length) {
+    const char = fullName[nameIndex];
+    nameEl.textContent += char;
+    nameIndex++;
+    revealTimeout = setTimeout(revealName, 2000);
+  } else {
+    // Name complete
+    cursor.style.display = 'none';
+    subtitle.style.opacity = '1';
+    loadingDots.style.display = 'none';
+
+    // After 3 more seconds, go to page 2
+    setTimeout(() => transitionTo('page2'), 3000);
+  }
+}
+
+setTimeout(() => {
+  revealName();
+}, 1000);
+
+// ===== PAGE TRANSITIONS =====
+function transitionTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+  const target = document.getElementById(pageId);
+  target.classList.add('active');
+
+  if (pageId === 'page2') {
+    setTimeout(() => {
+      document.getElementById('confTitle').classList.add('revealed');
+      document.getElementById('confBody').classList.add('revealed');
+    }, 200);
+    setTimeout(() => {
+      document.getElementById('confHeart').classList.add('revealed');
+    }, 900);
+    setTimeout(() => {
+      document.getElementById('confBody2').classList.add('revealed');
+    }, 1200);
+    setTimeout(() => {
+      document.getElementById('questionBox').classList.add('revealed');
+      setupNoBtnEscape();
+    }, 1800);
+    startPetals();
+  }
+}
+
+// ===== FLOATING PETALS =====
+function spawnPetal() {
+  const petals = ['🌸', '🌷', '💗', '✿', '♡', '🌺'];
+  const el = document.createElement('div');
+  el.className = 'petal';
+  el.textContent = petals[Math.floor(Math.random() * petals.length)];
+  el.style.left = Math.random() * 100 + 'vw';
+  el.style.fontSize = (Math.random() * 10 + 8) + 'px';
+  const dur = Math.random() * 8 + 7;
+  el.style.animation = `floatPetal ${dur}s linear forwards`;
+  el.style.opacity = '0';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), dur * 1000);
+}
+
+function startPetals() {
+  spawnPetal();
+  setInterval(spawnPetal, 1200);
+}
+
+// ===== NO BUTTON ESCAPE =====
+let noClickCount = 0;
+function setupNoBtnEscape() {
+  const btn = document.getElementById('btnNo');
+  btn.addEventListener('mouseover', function() {
+    noClickCount++;
+    if (noClickCount < 4) {
+      const maxX = window.innerWidth - btn.offsetWidth - 40;
+      const maxY = window.innerHeight - btn.offsetHeight - 40;
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+      btn.style.position = 'fixed';
+      btn.style.left = x + 'px';
+      btn.style.top = y + 'px';
+      btn.style.zIndex = '999';
+    }
+  });
+}
+
+// ===== ANSWERS =====
+function answerYes() {
+  transitionTo('page3');
+  setTimeout(() => {
+    document.getElementById('bigHeart').classList.add('show');
+    document.getElementById('yesTitle').classList.add('show');
+    document.getElementById('yesBody').classList.add('show');
+    launchHearts();
+  }, 200);
+}
+
+function answerNo() {
+  transitionTo('page4');
+  setTimeout(() => {
+    document.getElementById('noTitle').classList.add('show');
+    document.getElementById('noBody').classList.add('show');
+    document.getElementById('retryBtn').classList.add('show');
+  }, 300);
+}
+
+function retry() {
+  noClickCount = 0;
+  const noBtn = document.getElementById('btnNo');
+  noBtn.style.position = '';
+  noBtn.style.left = '';
+  noBtn.style.top = '';
+
+  document.querySelectorAll('.revealed, .show').forEach(el => el.classList.remove('revealed', 'show'));
+  transitionTo('page2');
+  setTimeout(() => {
+    document.getElementById('confTitle').classList.add('revealed');
+    document.getElementById('confBody').classList.add('revealed');
+    document.getElementById('confHeart').classList.add('revealed');
+    document.getElementById('confBody2').classList.add('revealed');
+    document.getElementById('questionBox').classList.add('revealed');
+    setupNoBtnEscape();
+  }, 300);
+}
+
+// ===== HEART BURST ON YES =====
+function launchHearts() {
+  for (let i = 0; i < 25; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.textContent = ['💖','💗','💝','💓','💞'][Math.floor(Math.random()*5)];
+      h.style.cssText = `
+        position: fixed;
+        font-size: ${Math.random()*16+10}px;
+        left: ${Math.random()*100}vw;
+        top: ${Math.random()*100}vh;
+        z-index: 999;
+        pointer-events: none;
+        opacity: 0;
+        animation: floatPetal ${Math.random()*3+3}s ease forwards;
+      `;
+      document.body.appendChild(h);
+      setTimeout(() => h.style.opacity = '1', 50);
+      setTimeout(() => h.remove(), 5000);
+    }, i * 150);
+  }
+}
+</script>
+</body>
+</html>
